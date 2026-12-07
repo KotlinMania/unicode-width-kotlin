@@ -31,4 +31,32 @@ struct UnicodeWidthExportTests {
         #expect(unicodeWidth("👩‍🔬") == 2)
         #expect(unicodeWidthCjk("👩‍🔬") == 2)
     }
+
+    @Test("ASCII and full-width scalar widths")
+    func scalarWidths() {
+        #expect(unicodeWidth(Int32(0x77)) == 1)
+        #expect(unicodeWidthCjk(Int32(0x77)) == 1)
+        #expect(unicodeWidth(Int32(0xFF48)) == 2)
+        #expect(unicodeWidthCjk(Int32(0xFF48)) == 2)
+    }
+
+    @Test("Ambiguous scalar width depends on CJK mode")
+    func ambiguousScalarWidths() {
+        #expect(unicodeWidth(Int32(0xA1)) == 1)
+        #expect(unicodeWidthCjk(Int32(0xA1)) == 2)
+    }
+
+    @Test("Control, surrogate, and out-of-range scalars return nil and combining marks have zero width")
+    func controlInvalidAndCombiningScalarWidths() {
+        #expect(unicodeWidth(Int32(0)) == nil)
+        #expect(unicodeWidthCjk(Int32(0)) == nil)
+        #expect(unicodeWidth(Int32(0xA)) == nil)
+        #expect(unicodeWidthCjk(Int32(0xA)) == nil)
+        #expect(unicodeWidth(Int32(0x300)) == 0)
+        #expect(unicodeWidthCjk(Int32(0x300)) == 0)
+        for invalid: Int32 in [-1, 0xD800, 0xDFFF, 0x110000] {
+            #expect(unicodeWidth(invalid) == nil)
+            #expect(unicodeWidthCjk(invalid) == nil)
+        }
+    }
 }
