@@ -702,16 +702,17 @@ class Tests {
 
     @Test
     fun testInvalidUnicodeScalarsReturnNull() {
-        val invalidScalars = intArrayOf(
-            Int.MIN_VALUE,
-            -1,
-            0xD800,
-            0xDBFF,
-            0xDC00,
-            0xDFFF,
-            0x110000,
-            Int.MAX_VALUE,
-        )
+        val invalidScalars =
+            intArrayOf(
+                Int.MIN_VALUE,
+                -1,
+                0xD800,
+                0xDBFF,
+                0xDC00,
+                0xDFFF,
+                0x110000,
+                Int.MAX_VALUE,
+            )
         for (invalid in invalidScalars) {
             assertEquals(null, singleCharWidth(invalid), "singleCharWidth($invalid)")
             assertEquals(null, singleCharWidthCjk(invalid), "singleCharWidthCjk($invalid)")
