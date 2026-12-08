@@ -228,23 +228,23 @@ internal fun lookupWidth(c: RustChar): Pair<UByte, WidthInfo> {
         Pair(width, WidthInfo.DEFAULT)
     } else {
         when (c) {
-            RustChar(0xau) -> Pair(1, WidthInfo.LINE_FEED)
-            RustChar(0x5dcu) -> { Pair(1, WidthInfo.HEBREW_LETTER_LAMED) }
-            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1, WidthInfo.JOINING_GROUP_ALEF) }
-            in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1, WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
-            RustChar(0x17d8u) -> Pair(3, WidthInfo.DEFAULT)
-            RustChar(0x1a10u) -> { Pair(1, WidthInfo.BUGINESE_LETTER_YA) }
-            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1, WidthInfo.TIFINAGH_CONSONANT) }
-            in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1, WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
-            RustChar(0xfe01u) -> Pair(0, WidthInfo.VARIATION_SELECTOR_1_OR_2)
-            RustChar(0xfe0eu) -> Pair(0, WidthInfo.VARIATION_SELECTOR_15)
-            RustChar(0xfe0fu) -> Pair(0, WidthInfo.VARIATION_SELECTOR_16)
-            RustChar(0x10c03u) -> Pair(1, WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
-            RustChar(0x16d67u) -> Pair(1, WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
-            RustChar(0x16d68u) -> { Pair(1, WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
-            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1, WidthInfo.REGIONAL_INDICATOR) }
-            in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2, WidthInfo.EMOJI_MODIFIER)
-            else -> Pair(2, WidthInfo.EMOJI_PRESENTATION)
+            RustChar(0xau) -> Pair(1u.toUByte(), WidthInfo.LINE_FEED)
+            RustChar(0x5dcu) -> { Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED) }
+            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF) }
+            in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1u.toUByte(), WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
+            RustChar(0x17d8u) -> Pair(3u.toUByte(), WidthInfo.DEFAULT)
+            RustChar(0x1a10u) -> { Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA) }
+            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT) }
+            in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1u.toUByte(), WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
+            RustChar(0xfe01u) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_1_OR_2)
+            RustChar(0xfe0eu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_15)
+            RustChar(0xfe0fu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_16)
+            RustChar(0x10c03u) -> Pair(1u.toUByte(), WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
+            RustChar(0x16d67u) -> Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
+            RustChar(0x16d68u) -> { Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
+            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR) }
+            in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2u.toUByte(), WidthInfo.EMOJI_MODIFIER)
+            else -> Pair(2u.toUByte(), WidthInfo.EMOJI_PRESENTATION)
         }
     }
 }
@@ -488,23 +488,23 @@ internal fun lookupWidthCjk(c: RustChar): Pair<UByte, WidthInfo> {
         Pair(width, WidthInfo.DEFAULT)
     } else {
         when (c) {
-            RustChar(0xau) -> Pair(1, WidthInfo.LINE_FEED)
-            RustChar(0x338u) -> Pair(0, WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY)
-            RustChar(0x5dcu) -> { Pair(1, WidthInfo.HEBREW_LETTER_LAMED) }
-            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1, WidthInfo.JOINING_GROUP_ALEF) }
-            in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1, WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
-            RustChar(0x17d8u) -> Pair(3, WidthInfo.DEFAULT)
-            RustChar(0x1a10u) -> { Pair(1, WidthInfo.BUGINESE_LETTER_YA) }
-            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1, WidthInfo.TIFINAGH_CONSONANT) }
-            in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1, WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
-            RustChar(0xfe00u) -> Pair(0, WidthInfo.VARIATION_SELECTOR_1_OR_2)
-            RustChar(0xfe0fu) -> Pair(0, WidthInfo.VARIATION_SELECTOR_16)
-            RustChar(0x10c03u) -> Pair(1, WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
-            RustChar(0x16d67u) -> Pair(1, WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
-            RustChar(0x16d68u) -> { Pair(1, WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
-            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1, WidthInfo.REGIONAL_INDICATOR) }
-            in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2, WidthInfo.EMOJI_MODIFIER)
-            else -> Pair(2, WidthInfo.EMOJI_PRESENTATION)
+            RustChar(0xau) -> Pair(1u.toUByte(), WidthInfo.LINE_FEED)
+            RustChar(0x338u) -> Pair(0u.toUByte(), WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY)
+            RustChar(0x5dcu) -> { Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED) }
+            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF) }
+            in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1u.toUByte(), WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
+            RustChar(0x17d8u) -> Pair(3u.toUByte(), WidthInfo.DEFAULT)
+            RustChar(0x1a10u) -> { Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA) }
+            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT) }
+            in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1u.toUByte(), WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
+            RustChar(0xfe00u) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_1_OR_2)
+            RustChar(0xfe0fu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_16)
+            RustChar(0x10c03u) -> Pair(1u.toUByte(), WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
+            RustChar(0x16d67u) -> Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
+            RustChar(0x16d68u) -> { Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
+            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR) }
+            in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2u.toUByte(), WidthInfo.EMOJI_MODIFIER)
+            else -> Pair(2u.toUByte(), WidthInfo.EMOJI_PRESENTATION)
         }
     }
 }
