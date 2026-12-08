@@ -11,6 +11,11 @@
 
 package io.github.kotlinmania.unicodewidth
 
+import io.github.kotlinmania.rustlang.core.char.RustChar
+import io.github.kotlinmania.rustlang.core.num.checkedAdd
+import io.github.kotlinmania.unicodewidth.tables.WidthInfo
+import io.github.kotlinmania.unicodewidth.tables.widthInStr
+import io.github.kotlinmania.unicodewidth.tables.widthInStrCjk
 import io.github.kotlinmania.unicodewidth.testdata.normalizationTestPart01Chunk1
 import io.github.kotlinmania.unicodewidth.testdata.normalizationTestPart01Chunk2
 import io.github.kotlinmania.unicodewidth.testdata.normalizationTestPart01Chunk3
@@ -617,6 +622,37 @@ class TablesTestPart20 {
 }
 
 // Like Rust assert_eq!, format diagnostics only on failure; every comparison still executes.
+private fun strScalarsReversed(s: String): List<RustChar> {
+    val out = ArrayList<RustChar>(s.length)
+    var i = 0
+    while (i < s.length) {
+        val hi = s[i].code
+        if (hi in 0xD800..0xDBFF && i + 1 < s.length) {
+            val lo = s[i + 1].code
+            if (lo in 0xDC00..0xDFFF) {
+                out.add(RustChar((0x10000 + ((hi - 0xD800) shl 10) + (lo - 0xDC00)).toUInt()))
+                i += 2
+                continue
+            }
+        }
+        out.add(RustChar(hi.toUInt()))
+        i += 1
+    }
+    return out.asReversed()
+}
+
+private fun strWidthTest(s: String, init: WidthInfo): Int =
+    strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
+        val (add, info) = widthInStr(c, nextInfo)
+        Pair(sum.checkedAdd(add.toInt())!!, info)
+    }.first
+
+private fun strWidthTestCjk(s: String, init: WidthInfo): Int =
+    strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
+        val (add, info) = widthInStrCjk(c, nextInfo)
+        Pair(sum.checkedAdd(add.toInt())!!, info)
+    }.first
+
 private fun assertNormalizationPartition(entries: List<List<String>>, expectedCases: Int) {
     var cases = 0
     for (entry in entries) {
