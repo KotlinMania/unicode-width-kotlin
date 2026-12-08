@@ -1,11 +1,11 @@
 // port-lint: tests tables.rs
 package io.github.kotlinmania.unicodewidth.tables
 
+import io.github.kotlinmania.rustlang.core.char.RustChar
 import io.github.kotlinmania.rustlang.core.num.checkedAdd
-import io.github.kotlinmania.rustlang.core.str.rustChars
 
 internal fun strWidthTestCjk(s: String, init: WidthInfo): Int =
-    s.rustChars().rfold(Pair(0, init), { (sum, nextInfo), c ->
+    (run { val scStr0 = s; val scOut1 = ArrayDeque<RustChar>(scStr0.length); var scIdx2 = 0; while (scIdx2 < scStr0.length) { val scHi3 = scStr0[scIdx2].code; if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length) { val scLo4 = scStr0[scIdx2 + 1].code; if (scLo4 in 0xDC00..0xDFFF) { scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt())); scIdx2 += 2; continue } }; scOut1.addLast(RustChar(scHi3.toUInt())); scIdx2 += 1 }; scOut1 }).asReversed().fold(Pair(0, init), { (sum, nextInfo), c ->
         val (add, info) = widthInStrCjk(c, nextInfo)
         Pair(sum.checkedAdd(add.toInt())!!, info)
     }).first

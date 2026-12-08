@@ -8,11 +8,8 @@ import io.github.kotlinmania.rustlang.core.cmp.Ordering
 import io.github.kotlinmania.rustlang.core.cmp.Ordering.Equal
 import io.github.kotlinmania.rustlang.core.cmp.Ordering.Greater
 import io.github.kotlinmania.rustlang.core.cmp.Ordering.Less
-import io.github.kotlinmania.rustlang.core.convert.num.from
 import io.github.kotlinmania.rustlang.core.convert.num.tryFrom
-import io.github.kotlinmania.rustlang.core.num.wrappingAddSigned
 import io.github.kotlinmania.rustlang.core.slice.binarySearchBy
-import io.github.kotlinmania.rustlang.core.str.rustChars
 
 public open class WidthInfo(
     public var value: UShort,
@@ -219,15 +216,15 @@ internal fun lookupWidth(c: RustChar): Pair<UByte, WidthInfo> {
     // Each sub-table in WIDTH_MIDDLE is 7 bits, and each stored entry is a byte,
     // so each sub-table is 128 bytes in size.
     // (Sub-tables are selected using the computed offset from the previous table.)
-    val t2Offset = WIDTH_MIDDLE.value[Int.from(t1Offset)][cp shr 7 and 0x3F]
+    val t2Offset = WIDTH_MIDDLE.value[t1Offset.toInt()][cp shr 7 and 0x3F]
     // Each sub-table in WIDTH_LEAVES is 6 bits, but each stored entry is 2 bits.
     // This is accomplished by packing four stored entries into one byte.
     // So each sub-table is 2**(7-2) == 32 bytes in size.
     // Since this is the last table, each entry represents an encoded width.
-    val packedWidths = WIDTH_LEAVES.value[Int.from(t2Offset)][cp shr 2 and 0x1F]
+    val packedWidths = WIDTH_LEAVES.value[t2Offset.toInt()][cp shr 2 and 0x1F]
     // Extract the packed width
-    val width = packedWidths shr (2 * (cp and 0x3)) and 0x3
-    return if (width < 3) {
+    val width = (packedWidths.toUInt() shr (2 * (cp and 0x3))).toUByte() and 0x3u.toUByte()
+    return if (width < 3u.toUByte()) {
         Pair(width, WidthInfo.DEFAULT)
     } else {
         when (c) {
@@ -268,7 +265,7 @@ public fun singleCharWidth(c: RustChar): Int? =
         }
     } else if (c >= RustChar(0xa0u)) {
         // No characters >= U+00A0 are control codes, so we can consult the lookup tables
-        lookupWidth(c).first.into()
+        (lookupWidth(c).first).toInt()
     } else {
         // U+007F to U+00A0 (exclusive) are control codes
         null
@@ -282,7 +279,7 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
     var nextInfo1 = nextInfo
     if (nextInfo1.isEmojiPresentation()) {
         if (startsEmojiPresentationSeq(c)) {
-            val width =
+            val width: Byte =
                 if (nextInfo1.isZwjEmojiPresentation()) {
                     0
                 } else {
@@ -458,9 +455,9 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
 }
 
 public fun strWidth(s: String): Int =
-    s.rustChars().rfold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    (run { val scStr0 = s; val scOut1 = ArrayDeque<RustChar>(scStr0.length); var scIdx2 = 0; while (scIdx2 < scStr0.length) { val scHi3 = scStr0[scIdx2].code; if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length) { val scLo4 = scStr0[scIdx2 + 1].code; if (scLo4 in 0xDC00..0xDFFF) { scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt())); scIdx2 += 2; continue } }; scOut1.addLast(RustChar(scHi3.toUInt())); scIdx2 += 1 }; scOut1 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStr(c, nextInfo)
-        Pair(sum.wrappingAddSigned(add.toInt()), info)
+        Pair((sum + (add.toInt())), info)
     }).first
 
 /**
@@ -479,15 +476,15 @@ internal fun lookupWidthCjk(c: RustChar): Pair<UByte, WidthInfo> {
     // Each sub-table in WIDTH_MIDDLE is 7 bits, and each stored entry is a byte,
     // so each sub-table is 128 bytes in size.
     // (Sub-tables are selected using the computed offset from the previous table.)
-    val t2Offset = WIDTH_MIDDLE.value[Int.from(t1Offset)][cp shr 7 and 0x3F]
+    val t2Offset = WIDTH_MIDDLE.value[t1Offset.toInt()][cp shr 7 and 0x3F]
     // Each sub-table in WIDTH_LEAVES is 6 bits, but each stored entry is 2 bits.
     // This is accomplished by packing four stored entries into one byte.
     // So each sub-table is 2**(7-2) == 32 bytes in size.
     // Since this is the last table, each entry represents an encoded width.
-    val packedWidths = WIDTH_LEAVES.value[Int.from(t2Offset)][cp shr 2 and 0x1F]
+    val packedWidths = WIDTH_LEAVES.value[t2Offset.toInt()][cp shr 2 and 0x1F]
     // Extract the packed width
-    val width = packedWidths shr (2 * (cp and 0x3)) and 0x3
-    return if (width < 3) {
+    val width = (packedWidths.toUInt() shr (2 * (cp and 0x3))).toUByte() and 0x3u.toUByte()
+    return if (width < 3u.toUByte()) {
         Pair(width, WidthInfo.DEFAULT)
     } else {
         when (c) {
@@ -528,7 +525,7 @@ public fun singleCharWidthCjk(c: RustChar): Int? =
         }
     } else if (c >= RustChar(0xa0u)) {
         // No characters >= U+00A0 are control codes, so we can consult the lookup tables
-        lookupWidthCjk(c).first.into()
+        (lookupWidthCjk(c).first).toInt()
     } else {
         // U+007F to U+00A0 (exclusive) are control codes
         null
@@ -542,7 +539,7 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
     var nextInfo1 = nextInfo
     if (nextInfo1.isEmojiPresentation()) {
         if (startsEmojiPresentationSeq(c)) {
-            val width =
+            val width: Byte =
                 if (nextInfo1.isZwjEmojiPresentation()) {
                     0
                 } else {
@@ -554,7 +551,7 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
         }
     }
     if ((when (nextInfo1) {
-        WidthInfo.combiningLongSolidusOverlay, WidthInfo.solidusOverlayAlef -> true
+        WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY, WidthInfo.SOLIDUS_OVERLAY_ALEF -> true
         else -> false
     } &&
         when (c) {
@@ -725,9 +722,9 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
 }
 
 public fun strWidthCjk(s: String): Int =
-    s.rustChars().rfold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    (run { val scStr5 = s; val scOut6 = ArrayDeque<RustChar>(scStr5.length); var scIdx7 = 0; while (scIdx7 < scStr5.length) { val scHi8 = scStr5[scIdx7].code; if (scHi8 in 0xD800..0xDBFF && scIdx7 + 1 < scStr5.length) { val scLo9 = scStr5[scIdx7 + 1].code; if (scLo9 in 0xDC00..0xDFFF) { scOut6.addLast(RustChar((0x10000 + ((scHi8 - 0xD800) shl 10) + (scLo9 - 0xDC00)).toUInt())); scIdx7 += 2; continue } }; scOut6.addLast(RustChar(scHi8.toUInt())); scIdx7 += 1 }; scOut6 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStrCjk(c, nextInfo)
-        Pair(sum.wrappingAddSigned(add.toInt()), info)
+        Pair((sum + (add.toInt())), info)
     }).first
 
 /**
@@ -741,10 +738,10 @@ internal fun isTransparentZeroWidth(c: RustChar): Boolean =
         // Not zero-width
         false
     } else {
-        val cp: UInt = c.into()
+        val cp: UInt = c.value
         NON_TRANSPARENT_ZERO_WIDTHS.binarySearchBy({ (lo, hi) ->
-            val lo1 = run { val bytesTmp0 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp0[3].toUInt() shl 24) or (bytesTmp0[2].toUInt() shl 16) or (bytesTmp0[1].toUInt() shl 8) or bytesTmp0[0].toUInt()) }
-            val hi1 = run { val bytesTmp1 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp1[3].toUInt() shl 24) or (bytesTmp1[2].toUInt() shl 16) or (bytesTmp1[1].toUInt() shl 8) or bytesTmp1[0].toUInt()) }
+            val lo1 = run { val bytesTmp10 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp10[3].toUInt() shl 24) or (bytesTmp10[2].toUInt() shl 16) or (bytesTmp10[1].toUInt() shl 8) or bytesTmp10[0].toUInt()) }
+            val hi1 = run { val bytesTmp11 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp11[3].toUInt() shl 24) or (bytesTmp11[2].toUInt() shl 16) or (bytesTmp11[1].toUInt() shl 8) or bytesTmp11[0].toUInt()) }
             if (cp < lo1) {
                 Ordering.Greater
             } else if (cp > hi1) {
@@ -771,11 +768,11 @@ internal fun isLigatureTransparent(c: RustChar): Boolean =
  * on its base character.
  */
 internal fun isSolidusTransparent(c: RustChar): Boolean {
-    val cp: UInt = c.into()
+    val cp: UInt = c.value
     return isLigatureTransparent(c) ||
         SOLIDUS_TRANSPARENT.binarySearchBy({ (lo, hi) ->
-            val lo1 = run { val bytesTmp2 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp2[3].toUInt() shl 24) or (bytesTmp2[2].toUInt() shl 16) or (bytesTmp2[1].toUInt() shl 8) or bytesTmp2[0].toUInt()) }
-            val hi1 = run { val bytesTmp3 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp3[3].toUInt() shl 24) or (bytesTmp3[2].toUInt() shl 16) or (bytesTmp3[1].toUInt() shl 8) or bytesTmp3[0].toUInt()) }
+            val lo1 = run { val bytesTmp12 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp12[3].toUInt() shl 24) or (bytesTmp12[2].toUInt() shl 16) or (bytesTmp12[1].toUInt() shl 8) or bytesTmp12[0].toUInt()) }
+            val hi1 = run { val bytesTmp13 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp13[3].toUInt() shl 24) or (bytesTmp13[2].toUInt() shl 16) or (bytesTmp13[1].toUInt() shl 8) or bytesTmp13[0].toUInt()) }
             if (cp < lo1) {
                 Ordering.Greater
             } else if (cp > hi1) {
@@ -793,7 +790,7 @@ internal fun isSolidusTransparent(c: RustChar): Boolean {
  * Emoji presentation sequences are considered to have width 2.
  */
 public fun startsEmojiPresentationSeq(c: RustChar): Boolean {
-    val cp: UInt = c.into()
+    val cp: UInt = c.value
     // First level of lookup uses all but 10 LSB
     val topBits = cp shr 10
     val idxOfLeaf: Int =
@@ -812,7 +809,7 @@ public fun startsEmojiPresentationSeq(c: RustChar): Boolean {
     val idxWithinLeaf = Int.tryFrom((cp shr 3) and 0x7Fu).unwrap()
     val leafByte = EMOJI_PRESENTATION_LEAVES.value[idxOfLeaf][idxWithinLeaf]
     // Use the 3 LSB of `cp` to index into `leafByte`.
-    return ((leafByte shr (cp and 7u).toInt()) and 1) == 1
+    return (((leafByte.toUInt() shr ((cp and 7u).toInt())).toUByte()) and 1u.toUByte()) == 1u.toUByte()
 }
 
 /**
@@ -822,7 +819,7 @@ public fun startsEmojiPresentationSeq(c: RustChar): Boolean {
  * Such sequences are considered to have width 1.
  */
 public fun startsNonIdeographicTextPresentationSeq(c: RustChar): Boolean {
-    val cp: UInt = c.into()
+    val cp: UInt = c.value
     // First level of lookup uses all but 8 LSB
     val topBits = cp shr 8
     val leaf: List<Pair<UByte, UByte>> =
@@ -855,7 +852,7 @@ public fun startsNonIdeographicTextPresentationSeq(c: RustChar): Boolean {
  * Returns `true` if `c` is an `EmojiModifierBase`.
  */
 public fun isEmojiModifierBase(c: RustChar): Boolean {
-    val cp: UInt = c.into()
+    val cp: UInt = c.value
     // First level of lookup uses all but 8 LSB
     val topBits = cp shr 8
     val leaf: List<Pair<UByte, UByte>> =
