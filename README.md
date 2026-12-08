@@ -97,7 +97,7 @@ Note: If you are using `unicode-width` for linebreaking, the change treating `\n
 
 ```kotlin
 dependencies {
-    implementation("io.github.kotlinmania:unicode-width-kotlin:0.1.3")
+    implementation("io.github.kotlinmania:unicode-width-kotlin:0.1.4")
 }
 ```
 
@@ -120,7 +120,7 @@ dependencies {
 
 ### Porting guidelines
 
-See [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for translator discipline, port-lint header convention, and Rust → Kotlin idiom mapping.
+See [AGENTS.md](AGENTS.md) for translator discipline, port-lint header convention, and Rust → Kotlin idiom mapping.
 
 ### License
 

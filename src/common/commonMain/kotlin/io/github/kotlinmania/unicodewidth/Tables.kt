@@ -226,7 +226,9 @@ internal fun lookupWidth(c: Int): Pair<Int, WidthInfo> {
  * as narrow.
  */
 public fun singleCharWidth(c: Int): Int? =
-    if (c < 0x7F) {
+    if (c !in 0..0x10FFFF || c in 0xD800..0xDFFF) {
+        null
+    } else if (c < 0x7F) {
         if (c >= 0x20) {
             // U+0020 to U+007F (exclusive) are single-width ASCII codepoints
             1
@@ -553,7 +555,9 @@ internal fun lookupWidthCjk(c: Int): Pair<Int, WidthInfo> {
  * as wide.
  */
 public fun singleCharWidthCjk(c: Int): Int? =
-    if (c < 0x7F) {
+    if (c !in 0..0x10FFFF || c in 0xD800..0xDFFF) {
+        null
+    } else if (c < 0x7F) {
         if (c >= 0x20) {
             1
         } else {
@@ -9285,7 +9289,6 @@ internal val WIDTH_LEAVES: Array<IntArray> by lazy {
 
 // Sorted list of codepoint ranges (inclusive)
 // that are zero-width but not Joining Type Transparent
-// FIXME: can we get better compression?
 internal val NON_TRANSPARENT_ZERO_WIDTHS: Array<Pair<IntArray, IntArray>> by lazy {
     arrayOf(
         Pair(intArrayOf(0x05, 0x06, 0x00), intArrayOf(0x05, 0x06, 0x00)),
@@ -9366,7 +9369,6 @@ internal val NON_TRANSPARENT_ZERO_WIDTHS: Array<Pair<IntArray, IntArray>> by laz
 // Sorted list of codepoint ranges (inclusive)
 // that don't affect how the combining solidus applies
 // (mostly ccc > 1).
-// FIXME: can we get better compression?
 internal val SOLIDUS_TRANSPARENT: Array<Pair<IntArray, IntArray>> by lazy {
     arrayOf(
         Pair(intArrayOf(0x00, 0x03, 0x00), intArrayOf(0x33, 0x03, 0x00)),
