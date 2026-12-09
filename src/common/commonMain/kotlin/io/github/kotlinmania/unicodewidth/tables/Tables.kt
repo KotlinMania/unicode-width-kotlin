@@ -466,7 +466,7 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
 }
 
 public fun strWidth(s: String): Int =
-    (run { val scStr0 = s; val scOut1 = ArrayDeque<RustChar>(scStr0.length); var scIdx2 = 0; while (scIdx2 < scStr0.length) { val scHi3 = scStr0[scIdx2].code; if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length) { val scLo4 = scStr0[scIdx2 + 1].code; if (scLo4 in 0xDC00..0xDFFF) { scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt())); scIdx2 += 2; continue } }; scOut1.addLast(RustChar(scHi3.toUInt())); scIdx2 += 1 }; scOut1 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    (run { val scStr0 = s; val scOut1 = ArrayDeque<RustChar>(scStr0.length); var scIdx2 = 0; while (scIdx2 < scStr0.length) { val scHi3 = scStr0[scIdx2].code; if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length && scStr0[scIdx2 + 1].code in 0xDC00..0xDFFF) { val scLo4 = scStr0[scIdx2 + 1].code; scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt())); scIdx2 += 2 } else { scOut1.addLast(RustChar(scHi3.toUInt())); scIdx2 += 1 } }; scOut1 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStr(c, nextInfo)
         Pair((sum + (add.toInt())), info)
     }).first
@@ -733,7 +733,7 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
 }
 
 public fun strWidthCjk(s: String): Int =
-    (run { val scStr5 = s; val scOut6 = ArrayDeque<RustChar>(scStr5.length); var scIdx7 = 0; while (scIdx7 < scStr5.length) { val scHi8 = scStr5[scIdx7].code; if (scHi8 in 0xD800..0xDBFF && scIdx7 + 1 < scStr5.length) { val scLo9 = scStr5[scIdx7 + 1].code; if (scLo9 in 0xDC00..0xDFFF) { scOut6.addLast(RustChar((0x10000 + ((scHi8 - 0xD800) shl 10) + (scLo9 - 0xDC00)).toUInt())); scIdx7 += 2; continue } }; scOut6.addLast(RustChar(scHi8.toUInt())); scIdx7 += 1 }; scOut6 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    (run { val scStr5 = s; val scOut6 = ArrayDeque<RustChar>(scStr5.length); var scIdx7 = 0; while (scIdx7 < scStr5.length) { val scHi8 = scStr5[scIdx7].code; if (scHi8 in 0xD800..0xDBFF && scIdx7 + 1 < scStr5.length && scStr5[scIdx7 + 1].code in 0xDC00..0xDFFF) { val scLo9 = scStr5[scIdx7 + 1].code; scOut6.addLast(RustChar((0x10000 + ((scHi8 - 0xD800) shl 10) + (scLo9 - 0xDC00)).toUInt())); scIdx7 += 2 } else { scOut6.addLast(RustChar(scHi8.toUInt())); scIdx7 += 1 } }; scOut6 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStrCjk(c, nextInfo)
         Pair((sum + (add.toInt())), info)
     }).first

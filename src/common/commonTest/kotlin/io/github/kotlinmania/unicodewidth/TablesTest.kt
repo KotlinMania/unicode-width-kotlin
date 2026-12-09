@@ -641,17 +641,23 @@ private fun strScalarsReversed(s: String): List<RustChar> {
     return out.asReversed()
 }
 
-private fun strWidthTest(s: String, init: WidthInfo): Int =
-    strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
-        val (add, info) = widthInStr(c, nextInfo)
-        Pair(sum.checkedAdd(add.toInt())!!, info)
-    }.first
+private fun strWidthTest(s: String, init: WidthInfo): Int {
+    val (width, _) =
+        strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
+            val (add, info) = widthInStr(c, nextInfo)
+            Pair(sum.checkedAdd(add.toInt())!!, info)
+        }
+    return width
+}
 
-private fun strWidthTestCjk(s: String, init: WidthInfo): Int =
-    strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
-        val (add, info) = widthInStrCjk(c, nextInfo)
-        Pair(sum.checkedAdd(add.toInt())!!, info)
-    }.first
+private fun strWidthTestCjk(s: String, init: WidthInfo): Int {
+    val (width, _) =
+        strScalarsReversed(s).fold(Pair(0, init)) { (sum, nextInfo), c ->
+            val (add, info) = widthInStrCjk(c, nextInfo)
+            Pair(sum.checkedAdd(add.toInt())!!, info)
+        }
+    return width
+}
 
 private fun assertNormalizationPartition(entries: List<List<String>>, expectedCases: Int) {
     var cases = 0
