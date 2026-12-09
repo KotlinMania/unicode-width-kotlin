@@ -240,20 +240,32 @@ internal fun lookupWidth(c: RustChar): Pair<UByte, WidthInfo> {
     } else {
         when (c) {
             RustChar(0xau) -> Pair(1u.toUByte(), WidthInfo.LINE_FEED)
-            RustChar(0x5dcu) -> { Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED) }
-            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF) }
+            RustChar(0x5dcu) -> {
+                Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED)
+            }
+            in RustChar(0x622u)..RustChar(0x882u) -> {
+                Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF)
+            }
             in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1u.toUByte(), WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
             RustChar(0x17d8u) -> Pair(3u.toUByte(), WidthInfo.DEFAULT)
-            RustChar(0x1a10u) -> { Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA) }
-            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT) }
+            RustChar(0x1a10u) -> {
+                Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA)
+            }
+            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> {
+                Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT)
+            }
             in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1u.toUByte(), WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
             RustChar(0xfe01u) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_1_OR_2)
             RustChar(0xfe0eu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_15)
             RustChar(0xfe0fu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_16)
             RustChar(0x10c03u) -> Pair(1u.toUByte(), WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
             RustChar(0x16d67u) -> Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
-            RustChar(0x16d68u) -> { Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
-            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR) }
+            RustChar(0x16d68u) -> {
+                Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI)
+            }
+            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR)
+            }
             in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2u.toUByte(), WidthInfo.EMOJI_MODIFIER)
             else -> Pair(2u.toUByte(), WidthInfo.EMOJI_PRESENTATION)
         }
@@ -326,10 +338,12 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
                     nextInfo1 = nextInfo1.unsetTextPresentation()
                 }
             } else if (nextInfo1.isVs12()) {
-                if (when (c) {
-                    RustChar(0x2018u), RustChar(0x2019u), RustChar(0x201cu), RustChar(0x201du) -> true
-                    else -> false
-                }) {
+                if (
+                    when (c) {
+                        RustChar(0x2018u), RustChar(0x2019u), RustChar(0x201cu), RustChar(0x201du) -> true
+                        else -> false
+                    }
+                ) {
                     return Pair(2, WidthInfo.DEFAULT)
                 } else {
                     nextInfo1 = nextInfo1.unsetVs12()
@@ -346,7 +360,9 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
                 val matchVal = Pair(nextInfo1, c)
                 when {
                     // Arabic Lam-Alef ligature
-                    matchVal.first == WidthInfo.JOINING_GROUP_ALEF && (matchVal.second == RustChar(0x644u) || matchVal.second in RustChar(0x6b5u)..RustChar(0x6b8u) || matchVal.second == RustChar(0x76au) || matchVal.second == RustChar(0x8a6u) || matchVal.second == RustChar(0x8c7u)) -> { return Pair(0, WidthInfo.DEFAULT) }
+                    matchVal.first == WidthInfo.JOINING_GROUP_ALEF && (matchVal.second == RustChar(0x644u) || matchVal.second in RustChar(0x6b5u)..RustChar(0x6b8u) || matchVal.second == RustChar(0x76au) || matchVal.second == RustChar(0x8a6u) || matchVal.second == RustChar(0x8c7u)) -> {
+                        return Pair(0, WidthInfo.DEFAULT)
+                    }
                     matchVal.first == WidthInfo.JOINING_GROUP_ALEF && isTransparentZeroWidth(c) -> {
                         return Pair(0, WidthInfo.JOINING_GROUP_ALEF)
                     }
@@ -388,9 +404,13 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
                         return Pair(0, WidthInfo.EMOJI_PRESENTATION)
                     }
                     // Regional indicator
-                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(1, WidthInfo.SEVERAL_REGIONAL_INDICATOR) }
+                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(1, WidthInfo.SEVERAL_REGIONAL_INDICATOR)
+                    }
                     // ZWJ emoji
-                    (matchVal.first == WidthInfo.EMOJI_PRESENTATION || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR || matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.EMOJI_MODIFIER) && matchVal.second == RustChar(0x200du) -> { return Pair(0, WidthInfo.ZWJ_EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.EMOJI_PRESENTATION || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR || matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.EMOJI_MODIFIER) && matchVal.second == RustChar(0x200du) -> {
+                        return Pair(0, WidthInfo.ZWJ_EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second == RustChar(0x20e3u) -> {
                         return Pair(0, WidthInfo.KEYCAP_ZWJ_EMOJI_PRESENTATION)
                     }
@@ -403,8 +423,12 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
                         return Pair(1, WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(-1, WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION) }
-                    matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(3, WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) }
+                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(-1, WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION)
+                    }
+                    matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(3, WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> {
                         return Pair(0, WidthInfo.EMOJI_MODIFIER)
                     }
@@ -429,14 +453,18 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
                     matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0061u)..RustChar(0xe007au) -> {
                         return Pair(0, WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.TAG_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A1_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A2_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> { return Pair(0, WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.TAG_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A1_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A2_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
+                        return Pair(0, WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
                         return Pair(0, WidthInfo.TAG_D2_END_ZWJ_EMOJI_PRESENTATION)
                     }
                     matchVal.first == WidthInfo.TAG_D2_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
                         return Pair(0, WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second == RustChar(0x1f3f4u) -> { return Pair(0, WidthInfo.EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second == RustChar(0x1f3f4u) -> {
+                        return Pair(0, WidthInfo.EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && lookupWidth(c).second == WidthInfo.EMOJI_PRESENTATION -> {
                         return Pair(0, WidthInfo.EMOJI_PRESENTATION)
                     }
@@ -482,10 +510,13 @@ public fun strWidth(s: String): Int =
             }
         }
         scOut1
-    }.asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
-        val (add, info) = widthInStr(c, nextInfo)
-        Pair((sum + (add.toInt())), info)
-    }).first
+    }
+        .asReversed()
+        .fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+            val (add, info) = widthInStr(c, nextInfo)
+            Pair((sum + (add.toInt())), info)
+        })
+        .first
 
 /**
  * Returns the [UAX #11](https://www.unicode.org/reports/tr11/) based width of `c` by
@@ -517,19 +548,31 @@ internal fun lookupWidthCjk(c: RustChar): Pair<UByte, WidthInfo> {
         when (c) {
             RustChar(0xau) -> Pair(1u.toUByte(), WidthInfo.LINE_FEED)
             RustChar(0x338u) -> Pair(0u.toUByte(), WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY)
-            RustChar(0x5dcu) -> { Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED) }
-            in RustChar(0x622u)..RustChar(0x882u) -> { Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF) }
+            RustChar(0x5dcu) -> {
+                Pair(1u.toUByte(), WidthInfo.HEBREW_LETTER_LAMED)
+            }
+            in RustChar(0x622u)..RustChar(0x882u) -> {
+                Pair(1u.toUByte(), WidthInfo.JOINING_GROUP_ALEF)
+            }
             in RustChar(0x1780u)..RustChar(0x17afu) -> Pair(1u.toUByte(), WidthInfo.KHMER_COENG_ELIGIBLE_LETTER)
             RustChar(0x17d8u) -> Pair(3u.toUByte(), WidthInfo.DEFAULT)
-            RustChar(0x1a10u) -> { Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA) }
-            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> { Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT) }
+            RustChar(0x1a10u) -> {
+                Pair(1u.toUByte(), WidthInfo.BUGINESE_LETTER_YA)
+            }
+            in RustChar(0x2d31u)..RustChar(0x2d6fu) -> {
+                Pair(1u.toUByte(), WidthInfo.TIFINAGH_CONSONANT)
+            }
             in RustChar(0xa4fcu)..RustChar(0xa4fdu) -> Pair(1u.toUByte(), WidthInfo.LISU_TONE_LETTER_MYA_NA_JEU)
             RustChar(0xfe00u) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_1_OR_2)
             RustChar(0xfe0fu) -> Pair(0u.toUByte(), WidthInfo.VARIATION_SELECTOR_16)
             RustChar(0x10c03u) -> Pair(1u.toUByte(), WidthInfo.OLD_TURKIC_LETTER_ORKHON_I)
             RustChar(0x16d67u) -> Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_E)
-            RustChar(0x16d68u) -> { Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI) }
-            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR) }
+            RustChar(0x16d68u) -> {
+                Pair(1u.toUByte(), WidthInfo.KIRAT_RAI_VOWEL_SIGN_AI)
+            }
+            in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                Pair(1u.toUByte(), WidthInfo.REGIONAL_INDICATOR)
+            }
             in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> Pair(2u.toUByte(), WidthInfo.EMOJI_MODIFIER)
             else -> Pair(2u.toUByte(), WidthInfo.EMOJI_PRESENTATION)
         }
@@ -577,14 +620,16 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
             nextInfo1 = nextInfo1.unsetEmojiPresentation()
         }
     }
-    if ((when (nextInfo1) {
-        WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY, WidthInfo.SOLIDUS_OVERLAY_ALEF -> true
-        else -> false
-    } &&
-        when (c) {
-            RustChar(0x3cu), RustChar(0x3du), RustChar(0x3eu) -> true
+    if (
+        (when (nextInfo1) {
+            WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY, WidthInfo.SOLIDUS_OVERLAY_ALEF -> true
             else -> false
-        })) {
+        } &&
+            when (c) {
+                RustChar(0x3cu), RustChar(0x3du), RustChar(0x3eu) -> true
+                else -> false
+            })
+    ) {
         return Pair(2, WidthInfo.DEFAULT)
     }
     return if (c <= RustChar(0xa0u)) {
@@ -603,10 +648,12 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
                 return Pair(0, nextInfo1.setVs12())
             }
             if (nextInfo1.isVs12()) {
-                if (when (c) {
-                    RustChar(0x2018u), RustChar(0x2019u), RustChar(0x201cu), RustChar(0x201du) -> true
-                    else -> false
-                }) {
+                if (
+                    when (c) {
+                        RustChar(0x2018u), RustChar(0x2019u), RustChar(0x201cu), RustChar(0x201du) -> true
+                        else -> false
+                    }
+                ) {
                     return Pair(1, WidthInfo.DEFAULT)
                 } else {
                     nextInfo1 = nextInfo1.unsetVs12()
@@ -629,7 +676,9 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
                         return Pair(0, WidthInfo.SOLIDUS_OVERLAY_ALEF)
                     }
                     // Arabic Lam-Alef ligature
-                    (matchVal.first == WidthInfo.JOINING_GROUP_ALEF || matchVal.first == WidthInfo.SOLIDUS_OVERLAY_ALEF) && (matchVal.second == RustChar(0x644u) || matchVal.second in RustChar(0x6b5u)..RustChar(0x6b8u) || matchVal.second == RustChar(0x76au) || matchVal.second == RustChar(0x8a6u) || matchVal.second == RustChar(0x8c7u)) -> { return Pair(0, WidthInfo.DEFAULT) }
+                    (matchVal.first == WidthInfo.JOINING_GROUP_ALEF || matchVal.first == WidthInfo.SOLIDUS_OVERLAY_ALEF) && (matchVal.second == RustChar(0x644u) || matchVal.second in RustChar(0x6b5u)..RustChar(0x6b8u) || matchVal.second == RustChar(0x76au) || matchVal.second == RustChar(0x8a6u) || matchVal.second == RustChar(0x8c7u)) -> {
+                        return Pair(0, WidthInfo.DEFAULT)
+                    }
                     matchVal.first == WidthInfo.JOINING_GROUP_ALEF && isTransparentZeroWidth(c) -> {
                         return Pair(0, WidthInfo.JOINING_GROUP_ALEF)
                     }
@@ -671,9 +720,13 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
                         return Pair(0, WidthInfo.EMOJI_PRESENTATION)
                     }
                     // Regional indicator
-                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(1, WidthInfo.SEVERAL_REGIONAL_INDICATOR) }
+                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(1, WidthInfo.SEVERAL_REGIONAL_INDICATOR)
+                    }
                     // ZWJ emoji
-                    (matchVal.first == WidthInfo.EMOJI_PRESENTATION || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR || matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.EMOJI_MODIFIER) && matchVal.second == RustChar(0x200du) -> { return Pair(0, WidthInfo.ZWJ_EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.EMOJI_PRESENTATION || matchVal.first == WidthInfo.SEVERAL_REGIONAL_INDICATOR || matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.EMOJI_MODIFIER) && matchVal.second == RustChar(0x200du) -> {
+                        return Pair(0, WidthInfo.ZWJ_EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second == RustChar(0x20e3u) -> {
                         return Pair(0, WidthInfo.KEYCAP_ZWJ_EMOJI_PRESENTATION)
                     }
@@ -686,8 +739,12 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
                         return Pair(1, WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(-1, WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION) }
-                    matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> { return Pair(3, WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) }
+                    (matchVal.first == WidthInfo.REGIONAL_INDICATOR_ZWJ_PRESENTATION || matchVal.first == WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION) && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(-1, WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION)
+                    }
+                    matchVal.first == WidthInfo.EVEN_REGIONAL_INDICATOR_ZWJ_PRESENTATION && matchVal.second in RustChar(0x1f1e6u)..RustChar(0x1f1ffu) -> {
+                        return Pair(3, WidthInfo.ODD_REGIONAL_INDICATOR_ZWJ_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0x1f3fbu)..RustChar(0x1f3ffu) -> {
                         return Pair(0, WidthInfo.EMOJI_MODIFIER)
                     }
@@ -712,14 +769,18 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
                     matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0061u)..RustChar(0xe007au) -> {
                         return Pair(0, WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.TAG_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A1_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A2_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> { return Pair(0, WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.TAG_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A1_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A2_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
+                        return Pair(0, WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.TAG_D1_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
                         return Pair(0, WidthInfo.TAG_D2_END_ZWJ_EMOJI_PRESENTATION)
                     }
                     matchVal.first == WidthInfo.TAG_D2_END_ZWJ_EMOJI_PRESENTATION && matchVal.second in RustChar(0xe0030u)..RustChar(0xe0039u) -> {
                         return Pair(0, WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION)
                     }
-                    (matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second == RustChar(0x1f3f4u) -> { return Pair(0, WidthInfo.EMOJI_PRESENTATION) }
+                    (matchVal.first == WidthInfo.TAG_A3_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A4_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A5_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_A6_END_ZWJ_EMOJI_PRESENTATION || matchVal.first == WidthInfo.TAG_D3_END_ZWJ_EMOJI_PRESENTATION) && matchVal.second == RustChar(0x1f3f4u) -> {
+                        return Pair(0, WidthInfo.EMOJI_PRESENTATION)
+                    }
                     matchVal.first == WidthInfo.ZWJ_EMOJI_PRESENTATION && lookupWidthCjk(c).second == WidthInfo.EMOJI_PRESENTATION -> {
                         return Pair(0, WidthInfo.EMOJI_PRESENTATION)
                     }
@@ -765,10 +826,13 @@ public fun strWidthCjk(s: String): Int =
             }
         }
         scOut6
-    }.asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
-        val (add, info) = widthInStrCjk(c, nextInfo)
-        Pair((sum + (add.toInt())), info)
-    }).first
+    }
+        .asReversed()
+        .fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+            val (add, info) = widthInStrCjk(c, nextInfo)
+            Pair((sum + (add.toInt())), info)
+        })
+        .first
 
 /**
  * Whether this character is a zero-width character with
@@ -782,25 +846,27 @@ internal fun isTransparentZeroWidth(c: RustChar): Boolean =
         false
     } else {
         val cp: UInt = c.value
-        NON_TRANSPARENT_ZERO_WIDTHS.binarySearchBy({ (lo, hi) ->
-            val lo1 =
-                run {
-                    val bytesTmp10 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
-                    ((bytesTmp10[3].toUInt() shl 24) or (bytesTmp10[2].toUInt() shl 16) or (bytesTmp10[1].toUInt() shl 8) or bytesTmp10[0].toUInt())
+        NON_TRANSPARENT_ZERO_WIDTHS
+            .binarySearchBy({ (lo, hi) ->
+                val lo1 =
+                    run {
+                        val bytesTmp10 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
+                        ((bytesTmp10[3].toUInt() shl 24) or (bytesTmp10[2].toUInt() shl 16) or (bytesTmp10[1].toUInt() shl 8) or bytesTmp10[0].toUInt())
+                    }
+                val hi1 =
+                    run {
+                        val bytesTmp11 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
+                        ((bytesTmp11[3].toUInt() shl 24) or (bytesTmp11[2].toUInt() shl 16) or (bytesTmp11[1].toUInt() shl 8) or bytesTmp11[0].toUInt())
+                    }
+                if (cp < lo1) {
+                    Ordering.Greater
+                } else if (cp > hi1) {
+                    Ordering.Less
+                } else {
+                    Ordering.Equal
                 }
-            val hi1 =
-                run {
-                    val bytesTmp11 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
-                    ((bytesTmp11[3].toUInt() shl 24) or (bytesTmp11[2].toUInt() shl 16) or (bytesTmp11[1].toUInt() shl 8) or bytesTmp11[0].toUInt())
-                }
-            if (cp < lo1) {
-                Ordering.Greater
-            } else if (cp > hi1) {
-                Ordering.Less
-            } else {
-                Ordering.Equal
-            }
-        }).isErr()
+            })
+            .isErr()
     }
 
 /**
@@ -821,25 +887,27 @@ internal fun isLigatureTransparent(c: RustChar): Boolean =
 internal fun isSolidusTransparent(c: RustChar): Boolean {
     val cp: UInt = c.value
     return isLigatureTransparent(c) ||
-        SOLIDUS_TRANSPARENT.binarySearchBy({ (lo, hi) ->
-            val lo1 =
-                run {
-                    val bytesTmp12 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
-                    ((bytesTmp12[3].toUInt() shl 24) or (bytesTmp12[2].toUInt() shl 16) or (bytesTmp12[1].toUInt() shl 8) or bytesTmp12[0].toUInt())
+        SOLIDUS_TRANSPARENT
+            .binarySearchBy({ (lo, hi) ->
+                val lo1 =
+                    run {
+                        val bytesTmp12 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
+                        ((bytesTmp12[3].toUInt() shl 24) or (bytesTmp12[2].toUInt() shl 16) or (bytesTmp12[1].toUInt() shl 8) or bytesTmp12[0].toUInt())
+                    }
+                val hi1 =
+                    run {
+                        val bytesTmp13 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
+                        ((bytesTmp13[3].toUInt() shl 24) or (bytesTmp13[2].toUInt() shl 16) or (bytesTmp13[1].toUInt() shl 8) or bytesTmp13[0].toUInt())
+                    }
+                if (cp < lo1) {
+                    Ordering.Greater
+                } else if (cp > hi1) {
+                    Ordering.Less
+                } else {
+                    Ordering.Equal
                 }
-            val hi1 =
-                run {
-                    val bytesTmp13 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
-                    ((bytesTmp13[3].toUInt() shl 24) or (bytesTmp13[2].toUInt() shl 16) or (bytesTmp13[1].toUInt() shl 8) or bytesTmp13[0].toUInt())
-                }
-            if (cp < lo1) {
-                Ordering.Greater
-            } else if (cp > hi1) {
-                Ordering.Less
-            } else {
-                Ordering.Equal
-            }
-        }).isOk()
+            })
+            .isOk()
 }
 
 /**
@@ -861,7 +929,9 @@ public fun startsEmojiPresentationSeq(c: RustChar): Boolean {
             0xCu -> 4
             0x7Cu -> 5
             0x7Du -> 6
-            else -> { return false }
+            else -> {
+                return false
+            }
         }
     // Extract the 3-9th (0-indexed) least significant bits of `cp`,
     // and use them to index into `leafRow`.
@@ -893,18 +963,22 @@ public fun startsNonIdeographicTextPresentationSeq(c: RustChar): Boolean {
             0x1F4u -> TEXT_PRESENTATION_LEAF_7
             0x1F5u -> TEXT_PRESENTATION_LEAF_8
             0x1F6u -> TEXT_PRESENTATION_LEAF_9
-            else -> { return false }
+            else -> {
+                return false
+            }
         }
     val bottomBits = (cp and 0xFFu).toUByte()
-    return leaf.binarySearchBy({ (lo, hi) ->
-        if (bottomBits < lo) {
-            Ordering.Greater
-        } else if (bottomBits > hi) {
-            Ordering.Less
-        } else {
-            Ordering.Equal
-        }
-    }).isOk()
+    return leaf
+        .binarySearchBy({ (lo, hi) ->
+            if (bottomBits < lo) {
+                Ordering.Greater
+            } else if (bottomBits > hi) {
+                Ordering.Less
+            } else {
+                Ordering.Equal
+            }
+        })
+        .isOk()
 }
 
 /**
@@ -924,18 +998,22 @@ public fun isEmojiModifierBase(c: RustChar): Boolean {
             0x1F6u -> EMOJI_MODIFIER_LEAF_5
             0x1F9u -> EMOJI_MODIFIER_LEAF_6
             0x1FAu -> EMOJI_MODIFIER_LEAF_7
-            else -> { return false }
+            else -> {
+                return false
+            }
         }
     val bottomBits = (cp and 0xFFu).toUByte()
-    return leaf.binarySearchBy({ (lo, hi) ->
-        if (bottomBits < lo) {
-            Ordering.Greater
-        } else if (bottomBits > hi) {
-            Ordering.Less
-        } else {
-            Ordering.Equal
-        }
-    }).isOk()
+    return leaf
+        .binarySearchBy({ (lo, hi) ->
+            if (bottomBits < lo) {
+                Ordering.Greater
+            } else if (bottomBits > hi) {
+                Ordering.Less
+            } else {
+                Ordering.Equal
+            }
+        })
+        .isOk()
 }
 
 public open class Align32<T>(
