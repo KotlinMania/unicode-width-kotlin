@@ -466,7 +466,23 @@ internal fun widthInStr(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthInfo>
 }
 
 public fun strWidth(s: String): Int =
-    (run { val scStr0 = s; val scOut1 = ArrayDeque<RustChar>(scStr0.length); var scIdx2 = 0; while (scIdx2 < scStr0.length) { val scHi3 = scStr0[scIdx2].code; if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length && scStr0[scIdx2 + 1].code in 0xDC00..0xDFFF) { val scLo4 = scStr0[scIdx2 + 1].code; scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt())); scIdx2 += 2 } else { scOut1.addLast(RustChar(scHi3.toUInt())); scIdx2 += 1 } }; scOut1 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    run {
+        val scStr0 = s
+        val scOut1 = ArrayDeque<RustChar>(scStr0.length)
+        var scIdx2 = 0
+        while (scIdx2 < scStr0.length) {
+            val scHi3 = scStr0[scIdx2].code
+            if (scHi3 in 0xD800..0xDBFF && scIdx2 + 1 < scStr0.length && scStr0[scIdx2 + 1].code in 0xDC00..0xDFFF) {
+                val scLo4 = scStr0[scIdx2 + 1].code
+                scOut1.addLast(RustChar((0x10000 + ((scHi3 - 0xD800) shl 10) + (scLo4 - 0xDC00)).toUInt()))
+                scIdx2 += 2
+            } else {
+                scOut1.addLast(RustChar(scHi3.toUInt()))
+                scIdx2 += 1
+            }
+        }
+        scOut1
+    }.asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStr(c, nextInfo)
         Pair((sum + (add.toInt())), info)
     }).first
@@ -733,7 +749,23 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
 }
 
 public fun strWidthCjk(s: String): Int =
-    (run { val scStr5 = s; val scOut6 = ArrayDeque<RustChar>(scStr5.length); var scIdx7 = 0; while (scIdx7 < scStr5.length) { val scHi8 = scStr5[scIdx7].code; if (scHi8 in 0xD800..0xDBFF && scIdx7 + 1 < scStr5.length && scStr5[scIdx7 + 1].code in 0xDC00..0xDFFF) { val scLo9 = scStr5[scIdx7 + 1].code; scOut6.addLast(RustChar((0x10000 + ((scHi8 - 0xD800) shl 10) + (scLo9 - 0xDC00)).toUInt())); scIdx7 += 2 } else { scOut6.addLast(RustChar(scHi8.toUInt())); scIdx7 += 1 } }; scOut6 }).asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
+    run {
+        val scStr5 = s
+        val scOut6 = ArrayDeque<RustChar>(scStr5.length)
+        var scIdx7 = 0
+        while (scIdx7 < scStr5.length) {
+            val scHi8 = scStr5[scIdx7].code
+            if (scHi8 in 0xD800..0xDBFF && scIdx7 + 1 < scStr5.length && scStr5[scIdx7 + 1].code in 0xDC00..0xDFFF) {
+                val scLo9 = scStr5[scIdx7 + 1].code
+                scOut6.addLast(RustChar((0x10000 + ((scHi8 - 0xD800) shl 10) + (scLo9 - 0xDC00)).toUInt()))
+                scIdx7 += 2
+            } else {
+                scOut6.addLast(RustChar(scHi8.toUInt()))
+                scIdx7 += 1
+            }
+        }
+        scOut6
+    }.asReversed().fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
         val (add, info) = widthInStrCjk(c, nextInfo)
         Pair((sum + (add.toInt())), info)
     }).first
@@ -751,8 +783,16 @@ internal fun isTransparentZeroWidth(c: RustChar): Boolean =
     } else {
         val cp: UInt = c.value
         NON_TRANSPARENT_ZERO_WIDTHS.binarySearchBy({ (lo, hi) ->
-            val lo1 = run { val bytesTmp10 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp10[3].toUInt() shl 24) or (bytesTmp10[2].toUInt() shl 16) or (bytesTmp10[1].toUInt() shl 8) or bytesTmp10[0].toUInt()) }
-            val hi1 = run { val bytesTmp11 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp11[3].toUInt() shl 24) or (bytesTmp11[2].toUInt() shl 16) or (bytesTmp11[1].toUInt() shl 8) or bytesTmp11[0].toUInt()) }
+            val lo1 =
+                run {
+                    val bytesTmp10 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
+                    ((bytesTmp10[3].toUInt() shl 24) or (bytesTmp10[2].toUInt() shl 16) or (bytesTmp10[1].toUInt() shl 8) or bytesTmp10[0].toUInt())
+                }
+            val hi1 =
+                run {
+                    val bytesTmp11 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
+                    ((bytesTmp11[3].toUInt() shl 24) or (bytesTmp11[2].toUInt() shl 16) or (bytesTmp11[1].toUInt() shl 8) or bytesTmp11[0].toUInt())
+                }
             if (cp < lo1) {
                 Ordering.Greater
             } else if (cp > hi1) {
@@ -782,8 +822,16 @@ internal fun isSolidusTransparent(c: RustChar): Boolean {
     val cp: UInt = c.value
     return isLigatureTransparent(c) ||
         SOLIDUS_TRANSPARENT.binarySearchBy({ (lo, hi) ->
-            val lo1 = run { val bytesTmp12 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte()); ((bytesTmp12[3].toUInt() shl 24) or (bytesTmp12[2].toUInt() shl 16) or (bytesTmp12[1].toUInt() shl 8) or bytesTmp12[0].toUInt()) }
-            val hi1 = run { val bytesTmp13 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte()); ((bytesTmp13[3].toUInt() shl 24) or (bytesTmp13[2].toUInt() shl 16) or (bytesTmp13[1].toUInt() shl 8) or bytesTmp13[0].toUInt()) }
+            val lo1 =
+                run {
+                    val bytesTmp12 = ubyteArrayOf(lo[0], lo[1], lo[2], 0u.toUByte())
+                    ((bytesTmp12[3].toUInt() shl 24) or (bytesTmp12[2].toUInt() shl 16) or (bytesTmp12[1].toUInt() shl 8) or bytesTmp12[0].toUInt())
+                }
+            val hi1 =
+                run {
+                    val bytesTmp13 = ubyteArrayOf(hi[0], hi[1], hi[2], 0u.toUByte())
+                    ((bytesTmp13[3].toUInt() shl 24) or (bytesTmp13[2].toUInt() shl 16) or (bytesTmp13[1].toUInt() shl 8) or bytesTmp13[0].toUInt())
+                }
             if (cp < lo1) {
                 Ordering.Greater
             } else if (cp > hi1) {
@@ -1195,7 +1243,81 @@ public val WIDTH_LEAVES: Align32<List<UByteArray>> =
  * that are zero-width but not `JoiningType = Transparent`
  * Note: can we get better compression?
  */
-public val NON_TRANSPARENT_ZERO_WIDTHS: List<Pair<UByteArray, UByteArray>> = listOf(Pair(ubyteArrayOf(0x05u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x05u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x90u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x91u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE2u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE2u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD7u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x57u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBEu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBEu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD7u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC2u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC7u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC8u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCAu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCBu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD5u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD6u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x57u.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xDFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x60u.toUByte(), 0x11u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x11u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x0Eu.toUByte(), 0x18u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x0Eu.toUByte(), 0x18u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x35u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Du.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Du.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x43u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF2u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x0Cu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x0Du.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x65u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x69u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x2Eu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x64u.toUByte(), 0x31u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x64u.toUByte(), 0x31u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xFAu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFAu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB0u.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC6u.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCBu.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFBu.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x9Eu.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xA0u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF0u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF8u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC2u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC3u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x57u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xB8u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB8u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC2u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC5u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC5u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC7u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC9u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xCFu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xCFu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xD1u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD1u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xB0u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB0u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xBDu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xAFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xAFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x30u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x30u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x41u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x41u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Au.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x84u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x89u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x46u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x02u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x02u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xF0u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x65u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x66u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x6Du.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x72u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x00u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0x00u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())), Pair(ubyteArrayOf(0x02u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0x1Fu.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())), Pair(ubyteArrayOf(0x80u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())), Pair(ubyteArrayOf(0xF0u.toUByte(), 0x01u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x0Fu.toUByte(), 0x0Eu.toUByte())))
+public val NON_TRANSPARENT_ZERO_WIDTHS: List<Pair<UByteArray, UByteArray>> =
+    listOf(
+        Pair(ubyteArrayOf(0x05u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x05u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x90u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x91u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE2u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE2u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD7u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x57u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBEu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBEu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD7u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC2u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC7u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC8u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCAu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCBu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD5u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD6u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Eu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x57u.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xDFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDFu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x60u.toUByte(), 0x11u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x11u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x0Eu.toUByte(), 0x18u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x0Eu.toUByte(), 0x18u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x35u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Du.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Du.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x43u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF2u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x0Cu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x0Du.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x65u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x69u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x2Eu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x64u.toUByte(), 0x31u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x64u.toUByte(), 0x31u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xFAu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFAu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB0u.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC6u.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCBu.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFBu.toUByte(), 0xD7u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x9Eu.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xA0u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF0u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF8u.toUByte(), 0xFFu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC2u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC3u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Eu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x57u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x57u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xB8u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB8u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC2u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC5u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC5u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC7u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC9u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xCFu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xCFu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xD1u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD1u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xB0u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB0u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xBDu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xAFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xAFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x30u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x30u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x41u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x41u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Au.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x84u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x89u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x46u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x02u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x02u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xF0u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x65u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x66u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x6Du.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x72u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x00u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0x00u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())),
+        Pair(ubyteArrayOf(0x02u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0x1Fu.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())),
+        Pair(ubyteArrayOf(0x80u.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x00u.toUByte(), 0x0Eu.toUByte())),
+        Pair(ubyteArrayOf(0xF0u.toUByte(), 0x01u.toUByte(), 0x0Eu.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x0Fu.toUByte(), 0x0Eu.toUByte())),
+    )
 
 /**
  * Sorted list of codepoint ranges (inclusive)
@@ -1203,7 +1325,211 @@ public val NON_TRANSPARENT_ZERO_WIDTHS: List<Pair<UByteArray, UByteArray>> = lis
  * (mostly ccc > 1).
  * Note: can we get better compression?
  */
-public val SOLIDUS_TRANSPARENT: List<Pair<UByteArray, UByteArray>> = listOf(Pair(ubyteArrayOf(0x00u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x33u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x39u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x6Fu.toUByte(), 0x03u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x83u.toUByte(), 0x04u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x87u.toUByte(), 0x04u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x91u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBFu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBFu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC1u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC4u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC5u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC7u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC7u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x10u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x1Au.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Bu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Fu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x70u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x70u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD6u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDCu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xDFu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE4u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE7u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE8u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xEAu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x11u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x11u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x30u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Au.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xEBu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xFDu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFDu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x16u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x19u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x1Bu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x23u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x25u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x27u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x29u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Du.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x59u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Bu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x97u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Fu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCAu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE1u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE3u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x51u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x54u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBCu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCDu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xFEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBCu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x55u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x56u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBCu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xCAu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCAu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x38u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x48u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Bu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB8u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBAu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC8u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCBu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x18u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x19u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x35u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x37u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x39u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x39u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x71u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x75u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x7Au.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Du.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x80u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x84u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x86u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x87u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC6u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC6u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x37u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x39u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x8Du.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x8Du.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x5Du.toUByte(), 0x13u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Fu.toUByte(), 0x13u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x14u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD2u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD2u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xDDu.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDDu.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xA9u.toUByte(), 0x18u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xA9u.toUByte(), 0x18u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x39u.toUByte(), 0x19u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Bu.toUByte(), 0x19u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x17u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x18u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x60u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x60u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x75u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Cu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB0u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBFu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCEu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x34u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x6Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x73u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xABu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE6u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE6u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF2u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x37u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD0u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD2u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD5u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xEDu.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF4u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF4u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF8u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF9u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0x1Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x1Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD0u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xD4u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xDBu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDCu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE7u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE9u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xECu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF0u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xEFu.toUByte(), 0x2Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x2Cu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE0u.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x2Au.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x99u.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Au.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x6Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x6Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x74u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Du.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x9Eu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF0u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x06u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x06u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x2Cu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Cu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC4u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC4u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xE0u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x2Bu.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Du.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB3u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB3u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB0u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB0u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB2u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB4u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xB7u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB8u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xBEu.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBFu.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xC1u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC1u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xF6u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF6u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0xEDu.toUByte(), 0xABu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0xABu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x1Eu.toUByte(), 0xFBu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x1Eu.toUByte(), 0xFBu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x20u.toUByte(), 0xFEu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0xFEu.toUByte(), 0x00u.toUByte())), Pair(ubyteArrayOf(0x1Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x1Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x6Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xFDu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xFDu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xE0u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xF5u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF5u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x76u.toUByte(), 0x03u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x7Au.toUByte(), 0x03u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xD4u.toUByte(), 0x09u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD4u.toUByte(), 0x09u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x0Du.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x0Du.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x0Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x0Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x38u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x38u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Au.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xE5u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE6u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x24u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x27u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x69u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Du.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x74u.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x74u.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xABu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xACu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xFDu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x46u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x50u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x82u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x85u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x46u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x70u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x70u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xB9u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xBAu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x00u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x02u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x33u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x73u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x73u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xCAu.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xCAu.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xE9u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEAu.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x66u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Cu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x70u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x74u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xCEu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD0u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x42u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x46u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x5Eu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x5Eu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xC2u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC3u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xBFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x15u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB7u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x2Bu.toUByte(), 0x17u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Bu.toUByte(), 0x17u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x39u.toUByte(), 0x18u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x18u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x43u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x43u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xE0u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x34u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x47u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x47u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x99u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x99u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x1Cu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x1Cu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x42u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x44u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x45u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x97u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x97u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x2Fu.toUByte(), 0x61u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x61u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x30u.toUByte(), 0x6Bu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0x6Bu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xF0u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x65u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x66u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x6Du.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x72u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x7Bu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x82u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x85u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x8Bu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xAAu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xADu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x42u.toUByte(), 0xD2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0xD2u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x00u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x06u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x08u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x18u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x1Bu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x21u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x23u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x24u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x26u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Au.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x8Fu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x8Fu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x30u.toUByte(), 0xE1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0xE1u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xAEu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xAEu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xECu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xECu.toUByte(), 0xE4u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE4u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xEEu.toUByte(), 0xE5u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE5u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0xD0u.toUByte(), 0xE8u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD6u.toUByte(), 0xE8u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x44u.toUByte(), 0xE9u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Au.toUByte(), 0xE9u.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x85u.toUByte(), 0xECu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x85u.toUByte(), 0xECu.toUByte(), 0x01u.toUByte())), Pair(ubyteArrayOf(0x15u.toUByte(), 0xEDu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0xEDu.toUByte(), 0x01u.toUByte())))
+public val SOLIDUS_TRANSPARENT: List<Pair<UByteArray, UByteArray>> =
+    listOf(
+        Pair(ubyteArrayOf(0x00u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x33u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x39u.toUByte(), 0x03u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x6Fu.toUByte(), 0x03u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x83u.toUByte(), 0x04u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x87u.toUByte(), 0x04u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x91u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBFu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBFu.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC1u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC2u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC4u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC5u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC7u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC7u.toUByte(), 0x05u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x10u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x1Au.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Bu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Fu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x70u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x70u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD6u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDCu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xDFu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE4u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE7u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE8u.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xEAu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0x06u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x11u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x11u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x30u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Au.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xEBu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xFDu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFDu.toUByte(), 0x07u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x16u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x19u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x1Bu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x23u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x25u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x27u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x29u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Du.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x59u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Bu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x97u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Fu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCAu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE1u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE3u.toUByte(), 0x08u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x08u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x51u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x54u.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBCu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCDu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xFEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFEu.toUByte(), 0x09u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBCu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Cu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x55u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x56u.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBCu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBCu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCDu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCDu.toUByte(), 0x0Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xCAu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCAu.toUByte(), 0x0Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x38u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x48u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x4Bu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB8u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBAu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC8u.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCBu.toUByte(), 0x0Eu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x18u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x19u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x35u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x35u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x37u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x39u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x39u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x71u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x75u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x7Au.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Du.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x80u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x84u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x86u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x87u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC6u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC6u.toUByte(), 0x0Fu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x37u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x39u.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x8Du.toUByte(), 0x10u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x8Du.toUByte(), 0x10u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x5Du.toUByte(), 0x13u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x5Fu.toUByte(), 0x13u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x14u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD2u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD2u.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xDDu.toUByte(), 0x17u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDDu.toUByte(), 0x17u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xA9u.toUByte(), 0x18u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xA9u.toUByte(), 0x18u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x39u.toUByte(), 0x19u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x3Bu.toUByte(), 0x19u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x17u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x18u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x60u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x60u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x75u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Cu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB0u.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBDu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBFu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xCEu.toUByte(), 0x1Au.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x34u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x6Bu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x73u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xAAu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xABu.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE6u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE6u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF2u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF3u.toUByte(), 0x1Bu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x37u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x37u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD0u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD2u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD5u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xEDu.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF4u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF4u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF8u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF9u.toUByte(), 0x1Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0x1Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x1Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD0u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xD4u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xD7u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xDBu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xDCu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE1u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE7u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xE9u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xECu.toUByte(), 0x20u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF0u.toUByte(), 0x20u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xEFu.toUByte(), 0x2Cu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x2Cu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE0u.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x2Du.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x2Au.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x99u.toUByte(), 0x30u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Au.toUByte(), 0x30u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x6Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x6Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x74u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x7Du.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x9Eu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x9Fu.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF0u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0xA6u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x06u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x06u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x2Cu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Cu.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC4u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC4u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xE0u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0xA8u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x2Bu.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Du.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x53u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB3u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB3u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0xA9u.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB0u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB0u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB2u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB4u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xB7u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xB8u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xBEu.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xBFu.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xC1u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xC1u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xF6u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xF6u.toUByte(), 0xAAu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0xEDu.toUByte(), 0xABu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0xEDu.toUByte(), 0xABu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x1Eu.toUByte(), 0xFBu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x1Eu.toUByte(), 0xFBu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x20u.toUByte(), 0xFEu.toUByte(), 0x00u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0xFEu.toUByte(), 0x00u.toUByte())),
+        Pair(ubyteArrayOf(0x1Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x1Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x6Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Bu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xFDu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xFDu.toUByte(), 0x01u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xE0u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xF5u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF5u.toUByte(), 0x02u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x76u.toUByte(), 0x03u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x7Au.toUByte(), 0x03u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xD4u.toUByte(), 0x09u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD4u.toUByte(), 0x09u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x0Du.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x0Du.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x0Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x0Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x38u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x38u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Au.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xE5u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE6u.toUByte(), 0x0Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x24u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x27u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x69u.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Du.toUByte(), 0x0Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x74u.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x74u.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xABu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xACu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xFDu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xFFu.toUByte(), 0x0Eu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x46u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x50u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x82u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x85u.toUByte(), 0x0Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x46u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x70u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x70u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x7Fu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x7Fu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xB9u.toUByte(), 0x10u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xBAu.toUByte(), 0x10u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x00u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x02u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x33u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x73u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x73u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xCAu.toUByte(), 0x11u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xCAu.toUByte(), 0x11u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x35u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xE9u.toUByte(), 0x12u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEAu.toUByte(), 0x12u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Bu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Cu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Du.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x66u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x6Cu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x70u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x74u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xCEu.toUByte(), 0x13u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD0u.toUByte(), 0x13u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x42u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x46u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x46u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x5Eu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x5Eu.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xC2u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC3u.toUByte(), 0x14u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xBFu.toUByte(), 0x15u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xC0u.toUByte(), 0x15u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xB6u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xB7u.toUByte(), 0x16u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x2Bu.toUByte(), 0x17u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Bu.toUByte(), 0x17u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x39u.toUByte(), 0x18u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Au.toUByte(), 0x18u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Du.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Eu.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x43u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x43u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xE0u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xE0u.toUByte(), 0x19u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x34u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x34u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x47u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x47u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x99u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x99u.toUByte(), 0x1Au.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x3Fu.toUByte(), 0x1Cu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x3Fu.toUByte(), 0x1Cu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x42u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x44u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x45u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x97u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x97u.toUByte(), 0x1Du.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x41u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x42u.toUByte(), 0x1Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x2Fu.toUByte(), 0x61u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Fu.toUByte(), 0x61u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x30u.toUByte(), 0x6Bu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0x6Bu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xF0u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xF1u.toUByte(), 0x6Fu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x65u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x66u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x6Du.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x72u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x7Bu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x82u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x85u.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x8Bu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xAAu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xADu.toUByte(), 0xD1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x42u.toUByte(), 0xD2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x44u.toUByte(), 0xD2u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x00u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x06u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x08u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x18u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x1Bu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x21u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x23u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x24u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x26u.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x2Au.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x8Fu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x8Fu.toUByte(), 0xE0u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x30u.toUByte(), 0xE1u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x36u.toUByte(), 0xE1u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xAEu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xAEu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xECu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE2u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xECu.toUByte(), 0xE4u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE4u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xEEu.toUByte(), 0xE5u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xEFu.toUByte(), 0xE5u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0xD0u.toUByte(), 0xE8u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0xD6u.toUByte(), 0xE8u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x44u.toUByte(), 0xE9u.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x4Au.toUByte(), 0xE9u.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x85u.toUByte(), 0xECu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x85u.toUByte(), 0xECu.toUByte(), 0x01u.toUByte())),
+        Pair(ubyteArrayOf(0x15u.toUByte(), 0xEDu.toUByte(), 0x01u.toUByte()), ubyteArrayOf(0x15u.toUByte(), 0xEDu.toUByte(), 0x01u.toUByte())),
+    )
 
 /**
  * Array of 1024-bit bitmaps. Index into the correct bitmap with the 10 LSB of your codepoint
@@ -1247,21 +1573,101 @@ public val TEXT_PRESENTATION_LEAF_0: List<Pair<UByte, UByte>> = listOf(Pair(0x1A
 
 public val TEXT_PRESENTATION_LEAF_1: List<Pair<UByte, UByte>> = listOf(Pair(0xFDu.toUByte(), 0xFEu.toUByte()))
 
-public val TEXT_PRESENTATION_LEAF_2: List<Pair<UByte, UByte>> = listOf(Pair(0x14u.toUByte(), 0x15u.toUByte()), Pair(0x48u.toUByte(), 0x53u.toUByte()), Pair(0x7Fu.toUByte(), 0x7Fu.toUByte()), Pair(0x93u.toUByte(), 0x93u.toUByte()), Pair(0xA1u.toUByte(), 0xA1u.toUByte()), Pair(0xAAu.toUByte(), 0xABu.toUByte()), Pair(0xBDu.toUByte(), 0xBEu.toUByte()), Pair(0xC4u.toUByte(), 0xC5u.toUByte()), Pair(0xCEu.toUByte(), 0xCEu.toUByte()), Pair(0xD4u.toUByte(), 0xD4u.toUByte()), Pair(0xEAu.toUByte(), 0xEAu.toUByte()), Pair(0xF2u.toUByte(), 0xF3u.toUByte()), Pair(0xF5u.toUByte(), 0xF5u.toUByte()), Pair(0xFAu.toUByte(), 0xFAu.toUByte()), Pair(0xFDu.toUByte(), 0xFDu.toUByte()))
+public val TEXT_PRESENTATION_LEAF_2: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x14u.toUByte(), 0x15u.toUByte()),
+        Pair(0x48u.toUByte(), 0x53u.toUByte()),
+        Pair(0x7Fu.toUByte(), 0x7Fu.toUByte()),
+        Pair(0x93u.toUByte(), 0x93u.toUByte()),
+        Pair(0xA1u.toUByte(), 0xA1u.toUByte()),
+        Pair(0xAAu.toUByte(), 0xABu.toUByte()),
+        Pair(0xBDu.toUByte(), 0xBEu.toUByte()),
+        Pair(0xC4u.toUByte(), 0xC5u.toUByte()),
+        Pair(0xCEu.toUByte(), 0xCEu.toUByte()),
+        Pair(0xD4u.toUByte(), 0xD4u.toUByte()),
+        Pair(0xEAu.toUByte(), 0xEAu.toUByte()),
+        Pair(0xF2u.toUByte(), 0xF3u.toUByte()),
+        Pair(0xF5u.toUByte(), 0xF5u.toUByte()),
+        Pair(0xFAu.toUByte(), 0xFAu.toUByte()),
+        Pair(0xFDu.toUByte(), 0xFDu.toUByte()),
+    )
 
-public val TEXT_PRESENTATION_LEAF_3: List<Pair<UByte, UByte>> = listOf(Pair(0x05u.toUByte(), 0x05u.toUByte()), Pair(0x0Au.toUByte(), 0x0Bu.toUByte()), Pair(0x28u.toUByte(), 0x28u.toUByte()), Pair(0x4Cu.toUByte(), 0x4Cu.toUByte()), Pair(0x4Eu.toUByte(), 0x4Eu.toUByte()), Pair(0x53u.toUByte(), 0x55u.toUByte()), Pair(0x57u.toUByte(), 0x57u.toUByte()), Pair(0x95u.toUByte(), 0x97u.toUByte()), Pair(0xB0u.toUByte(), 0xB0u.toUByte()), Pair(0xBFu.toUByte(), 0xBFu.toUByte()))
+public val TEXT_PRESENTATION_LEAF_3: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x05u.toUByte(), 0x05u.toUByte()),
+        Pair(0x0Au.toUByte(), 0x0Bu.toUByte()),
+        Pair(0x28u.toUByte(), 0x28u.toUByte()),
+        Pair(0x4Cu.toUByte(), 0x4Cu.toUByte()),
+        Pair(0x4Eu.toUByte(), 0x4Eu.toUByte()),
+        Pair(0x53u.toUByte(), 0x55u.toUByte()),
+        Pair(0x57u.toUByte(), 0x57u.toUByte()),
+        Pair(0x95u.toUByte(), 0x97u.toUByte()),
+        Pair(0xB0u.toUByte(), 0xB0u.toUByte()),
+        Pair(0xBFu.toUByte(), 0xBFu.toUByte()),
+    )
 
 public val TEXT_PRESENTATION_LEAF_4: List<Pair<UByte, UByte>> = listOf(Pair(0x1Bu.toUByte(), 0x1Cu.toUByte()), Pair(0x50u.toUByte(), 0x50u.toUByte()), Pair(0x55u.toUByte(), 0x55u.toUByte()))
 
 public val TEXT_PRESENTATION_LEAF_5: List<Pair<UByte, UByte>> = listOf(Pair(0x04u.toUByte(), 0x04u.toUByte()))
 
-public val TEXT_PRESENTATION_LEAF_6: List<Pair<UByte, UByte>> = listOf(Pair(0x0Du.toUByte(), 0x0Fu.toUByte()), Pair(0x15u.toUByte(), 0x15u.toUByte()), Pair(0x1Cu.toUByte(), 0x1Cu.toUByte()), Pair(0x78u.toUByte(), 0x78u.toUByte()), Pair(0x93u.toUByte(), 0x93u.toUByte()), Pair(0xA7u.toUByte(), 0xA7u.toUByte()), Pair(0xACu.toUByte(), 0xAEu.toUByte()), Pair(0xC2u.toUByte(), 0xC2u.toUByte()), Pair(0xC4u.toUByte(), 0xC4u.toUByte()), Pair(0xC6u.toUByte(), 0xC6u.toUByte()), Pair(0xCAu.toUByte(), 0xCAu.toUByte()), Pair(0xE0u.toUByte(), 0xE0u.toUByte()), Pair(0xEDu.toUByte(), 0xEDu.toUByte()))
+public val TEXT_PRESENTATION_LEAF_6: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x0Du.toUByte(), 0x0Fu.toUByte()),
+        Pair(0x15u.toUByte(), 0x15u.toUByte()),
+        Pair(0x1Cu.toUByte(), 0x1Cu.toUByte()),
+        Pair(0x78u.toUByte(), 0x78u.toUByte()),
+        Pair(0x93u.toUByte(), 0x93u.toUByte()),
+        Pair(0xA7u.toUByte(), 0xA7u.toUByte()),
+        Pair(0xACu.toUByte(), 0xAEu.toUByte()),
+        Pair(0xC2u.toUByte(), 0xC2u.toUByte()),
+        Pair(0xC4u.toUByte(), 0xC4u.toUByte()),
+        Pair(0xC6u.toUByte(), 0xC6u.toUByte()),
+        Pair(0xCAu.toUByte(), 0xCAu.toUByte()),
+        Pair(0xE0u.toUByte(), 0xE0u.toUByte()),
+        Pair(0xEDu.toUByte(), 0xEDu.toUByte()),
+    )
 
-public val TEXT_PRESENTATION_LEAF_7: List<Pair<UByte, UByte>> = listOf(Pair(0x08u.toUByte(), 0x08u.toUByte()), Pair(0x15u.toUByte(), 0x15u.toUByte()), Pair(0x1Fu.toUByte(), 0x1Fu.toUByte()), Pair(0x26u.toUByte(), 0x26u.toUByte()), Pair(0x42u.toUByte(), 0x42u.toUByte()), Pair(0x46u.toUByte(), 0x49u.toUByte()), Pair(0x4Du.toUByte(), 0x4Eu.toUByte()), Pair(0x53u.toUByte(), 0x53u.toUByte()), Pair(0x6Au.toUByte(), 0x6Au.toUByte()), Pair(0x7Du.toUByte(), 0x7Du.toUByte()), Pair(0xA3u.toUByte(), 0xA3u.toUByte()), Pair(0xB0u.toUByte(), 0xB0u.toUByte()), Pair(0xB3u.toUByte(), 0xB3u.toUByte()), Pair(0xBBu.toUByte(), 0xBBu.toUByte()), Pair(0xBFu.toUByte(), 0xBFu.toUByte()), Pair(0xCBu.toUByte(), 0xCBu.toUByte()), Pair(0xDAu.toUByte(), 0xDAu.toUByte()), Pair(0xDFu.toUByte(), 0xDFu.toUByte()), Pair(0xE4u.toUByte(), 0xE6u.toUByte()), Pair(0xEAu.toUByte(), 0xEDu.toUByte()), Pair(0xF7u.toUByte(), 0xF7u.toUByte()), Pair(0xF9u.toUByte(), 0xFBu.toUByte()))
+public val TEXT_PRESENTATION_LEAF_7: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x08u.toUByte(), 0x08u.toUByte()),
+        Pair(0x15u.toUByte(), 0x15u.toUByte()),
+        Pair(0x1Fu.toUByte(), 0x1Fu.toUByte()),
+        Pair(0x26u.toUByte(), 0x26u.toUByte()),
+        Pair(0x42u.toUByte(), 0x42u.toUByte()),
+        Pair(0x46u.toUByte(), 0x49u.toUByte()),
+        Pair(0x4Du.toUByte(), 0x4Eu.toUByte()),
+        Pair(0x53u.toUByte(), 0x53u.toUByte()),
+        Pair(0x6Au.toUByte(), 0x6Au.toUByte()),
+        Pair(0x7Du.toUByte(), 0x7Du.toUByte()),
+        Pair(0xA3u.toUByte(), 0xA3u.toUByte()),
+        Pair(0xB0u.toUByte(), 0xB0u.toUByte()),
+        Pair(0xB3u.toUByte(), 0xB3u.toUByte()),
+        Pair(0xBBu.toUByte(), 0xBBu.toUByte()),
+        Pair(0xBFu.toUByte(), 0xBFu.toUByte()),
+        Pair(0xCBu.toUByte(), 0xCBu.toUByte()),
+        Pair(0xDAu.toUByte(), 0xDAu.toUByte()),
+        Pair(0xDFu.toUByte(), 0xDFu.toUByte()),
+        Pair(0xE4u.toUByte(), 0xE6u.toUByte()),
+        Pair(0xEAu.toUByte(), 0xEDu.toUByte()),
+        Pair(0xF7u.toUByte(), 0xF7u.toUByte()),
+        Pair(0xF9u.toUByte(), 0xFBu.toUByte()),
+    )
 
 public val TEXT_PRESENTATION_LEAF_8: List<Pair<UByte, UByte>> = listOf(Pair(0x08u.toUByte(), 0x08u.toUByte()), Pair(0x0Du.toUByte(), 0x0Du.toUByte()), Pair(0x12u.toUByte(), 0x13u.toUByte()), Pair(0x50u.toUByte(), 0x67u.toUByte()))
 
-public val TEXT_PRESENTATION_LEAF_9: List<Pair<UByte, UByte>> = listOf(Pair(0x10u.toUByte(), 0x10u.toUByte()), Pair(0x87u.toUByte(), 0x87u.toUByte()), Pair(0x8Du.toUByte(), 0x8Du.toUByte()), Pair(0x91u.toUByte(), 0x91u.toUByte()), Pair(0x94u.toUByte(), 0x94u.toUByte()), Pair(0x98u.toUByte(), 0x98u.toUByte()), Pair(0xADu.toUByte(), 0xADu.toUByte()), Pair(0xB2u.toUByte(), 0xB2u.toUByte()), Pair(0xB9u.toUByte(), 0xBAu.toUByte()), Pair(0xBCu.toUByte(), 0xBCu.toUByte()))
+public val TEXT_PRESENTATION_LEAF_9: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x10u.toUByte(), 0x10u.toUByte()),
+        Pair(0x87u.toUByte(), 0x87u.toUByte()),
+        Pair(0x8Du.toUByte(), 0x8Du.toUByte()),
+        Pair(0x91u.toUByte(), 0x91u.toUByte()),
+        Pair(0x94u.toUByte(), 0x94u.toUByte()),
+        Pair(0x98u.toUByte(), 0x98u.toUByte()),
+        Pair(0xADu.toUByte(), 0xADu.toUByte()),
+        Pair(0xB2u.toUByte(), 0xB2u.toUByte()),
+        Pair(0xB9u.toUByte(), 0xBAu.toUByte()),
+        Pair(0xBCu.toUByte(), 0xBCu.toUByte()),
+    )
 
 public val EMOJI_MODIFIER_LEAF_0: List<Pair<UByte, UByte>> = listOf(Pair(0x1Du.toUByte(), 0x1Du.toUByte()), Pair(0xF9u.toUByte(), 0xF9u.toUByte()))
 
@@ -1269,12 +1675,45 @@ public val EMOJI_MODIFIER_LEAF_1: List<Pair<UByte, UByte>> = listOf(Pair(0x0Au.t
 
 public val EMOJI_MODIFIER_LEAF_2: List<Pair<UByte, UByte>> = listOf(Pair(0x85u.toUByte(), 0x85u.toUByte()), Pair(0xC2u.toUByte(), 0xC4u.toUByte()), Pair(0xC7u.toUByte(), 0xC7u.toUByte()), Pair(0xCAu.toUByte(), 0xCCu.toUByte()))
 
-public val EMOJI_MODIFIER_LEAF_3: List<Pair<UByte, UByte>> = listOf(Pair(0x42u.toUByte(), 0x43u.toUByte()), Pair(0x46u.toUByte(), 0x50u.toUByte()), Pair(0x66u.toUByte(), 0x78u.toUByte()), Pair(0x7Cu.toUByte(), 0x7Cu.toUByte()), Pair(0x81u.toUByte(), 0x83u.toUByte()), Pair(0x85u.toUByte(), 0x87u.toUByte()), Pair(0x8Fu.toUByte(), 0x8Fu.toUByte()), Pair(0x91u.toUByte(), 0x91u.toUByte()), Pair(0xAAu.toUByte(), 0xAAu.toUByte()))
+public val EMOJI_MODIFIER_LEAF_3: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x42u.toUByte(), 0x43u.toUByte()),
+        Pair(0x46u.toUByte(), 0x50u.toUByte()),
+        Pair(0x66u.toUByte(), 0x78u.toUByte()),
+        Pair(0x7Cu.toUByte(), 0x7Cu.toUByte()),
+        Pair(0x81u.toUByte(), 0x83u.toUByte()),
+        Pair(0x85u.toUByte(), 0x87u.toUByte()),
+        Pair(0x8Fu.toUByte(), 0x8Fu.toUByte()),
+        Pair(0x91u.toUByte(), 0x91u.toUByte()),
+        Pair(0xAAu.toUByte(), 0xAAu.toUByte()),
+    )
 
 public val EMOJI_MODIFIER_LEAF_4: List<Pair<UByte, UByte>> = listOf(Pair(0x74u.toUByte(), 0x75u.toUByte()), Pair(0x7Au.toUByte(), 0x7Au.toUByte()), Pair(0x90u.toUByte(), 0x90u.toUByte()), Pair(0x95u.toUByte(), 0x96u.toUByte()))
 
-public val EMOJI_MODIFIER_LEAF_5: List<Pair<UByte, UByte>> = listOf(Pair(0x45u.toUByte(), 0x47u.toUByte()), Pair(0x4Bu.toUByte(), 0x4Fu.toUByte()), Pair(0xA3u.toUByte(), 0xA3u.toUByte()), Pair(0xB4u.toUByte(), 0xB6u.toUByte()), Pair(0xC0u.toUByte(), 0xC0u.toUByte()), Pair(0xCCu.toUByte(), 0xCCu.toUByte()))
+public val EMOJI_MODIFIER_LEAF_5: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x45u.toUByte(), 0x47u.toUByte()),
+        Pair(0x4Bu.toUByte(), 0x4Fu.toUByte()),
+        Pair(0xA3u.toUByte(), 0xA3u.toUByte()),
+        Pair(0xB4u.toUByte(), 0xB6u.toUByte()),
+        Pair(0xC0u.toUByte(), 0xC0u.toUByte()),
+        Pair(0xCCu.toUByte(), 0xCCu.toUByte()),
+    )
 
-public val EMOJI_MODIFIER_LEAF_6: List<Pair<UByte, UByte>> = listOf(Pair(0x0Cu.toUByte(), 0x0Cu.toUByte()), Pair(0x0Fu.toUByte(), 0x0Fu.toUByte()), Pair(0x18u.toUByte(), 0x1Fu.toUByte()), Pair(0x26u.toUByte(), 0x26u.toUByte()), Pair(0x30u.toUByte(), 0x39u.toUByte()), Pair(0x3Cu.toUByte(), 0x3Eu.toUByte()), Pair(0x77u.toUByte(), 0x77u.toUByte()), Pair(0xB5u.toUByte(), 0xB6u.toUByte()), Pair(0xB8u.toUByte(), 0xB9u.toUByte()), Pair(0xBBu.toUByte(), 0xBBu.toUByte()), Pair(0xCDu.toUByte(), 0xCFu.toUByte()), Pair(0xD1u.toUByte(), 0xDDu.toUByte()))
+public val EMOJI_MODIFIER_LEAF_6: List<Pair<UByte, UByte>> =
+    listOf(
+        Pair(0x0Cu.toUByte(), 0x0Cu.toUByte()),
+        Pair(0x0Fu.toUByte(), 0x0Fu.toUByte()),
+        Pair(0x18u.toUByte(), 0x1Fu.toUByte()),
+        Pair(0x26u.toUByte(), 0x26u.toUByte()),
+        Pair(0x30u.toUByte(), 0x39u.toUByte()),
+        Pair(0x3Cu.toUByte(), 0x3Eu.toUByte()),
+        Pair(0x77u.toUByte(), 0x77u.toUByte()),
+        Pair(0xB5u.toUByte(), 0xB6u.toUByte()),
+        Pair(0xB8u.toUByte(), 0xB9u.toUByte()),
+        Pair(0xBBu.toUByte(), 0xBBu.toUByte()),
+        Pair(0xCDu.toUByte(), 0xCFu.toUByte()),
+        Pair(0xD1u.toUByte(), 0xDDu.toUByte()),
+    )
 
 public val EMOJI_MODIFIER_LEAF_7: List<Pair<UByte, UByte>> = listOf(Pair(0xC3u.toUByte(), 0xC5u.toUByte()), Pair(0xF0u.toUByte(), 0xF8u.toUByte()))
