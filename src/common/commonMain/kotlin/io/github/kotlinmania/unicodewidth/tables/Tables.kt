@@ -621,10 +621,10 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
             WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY, WidthInfo.SOLIDUS_OVERLAY_ALEF -> true
             else -> false
         } &&
-            when (c) {
-                RustChar(0x3cu), RustChar(0x3du), RustChar(0x3eu) -> true
-                else -> false
-            }
+        when (c) {
+            RustChar(0x3cu), RustChar(0x3du), RustChar(0x3eu) -> true
+            else -> false
+        }
     ) {
         return Pair(2, WidthInfo.DEFAULT)
     }
