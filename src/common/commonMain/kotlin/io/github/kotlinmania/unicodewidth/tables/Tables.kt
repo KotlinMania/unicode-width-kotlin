@@ -5,9 +5,6 @@ package io.github.kotlinmania.unicodewidth.tables
 
 import io.github.kotlinmania.rustlang.core.char.RustChar
 import io.github.kotlinmania.rustlang.core.cmp.Ordering
-import io.github.kotlinmania.rustlang.core.cmp.Ordering.Equal
-import io.github.kotlinmania.rustlang.core.cmp.Ordering.Greater
-import io.github.kotlinmania.rustlang.core.cmp.Ordering.Less
 import io.github.kotlinmania.rustlang.core.convert.num.tryFrom
 import io.github.kotlinmania.rustlang.core.slice.binarySearchBy
 
@@ -510,8 +507,7 @@ public fun strWidth(s: String): Int =
             }
         }
         scOut1
-    }
-        .asReversed()
+    }.asReversed()
         .fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
             val (add, info) = widthInStr(c, nextInfo)
             Pair((sum + (add.toInt())), info)
@@ -621,14 +617,14 @@ internal fun widthInStrCjk(c: RustChar, nextInfo: WidthInfo): Pair<Byte, WidthIn
         }
     }
     if (
-        (when (nextInfo1) {
+        when (nextInfo1) {
             WidthInfo.COMBINING_LONG_SOLIDUS_OVERLAY, WidthInfo.SOLIDUS_OVERLAY_ALEF -> true
             else -> false
         } &&
             when (c) {
                 RustChar(0x3cu), RustChar(0x3du), RustChar(0x3eu) -> true
                 else -> false
-            })
+            }
     ) {
         return Pair(2, WidthInfo.DEFAULT)
     }
@@ -826,8 +822,7 @@ public fun strWidthCjk(s: String): Int =
             }
         }
         scOut6
-    }
-        .asReversed()
+    }.asReversed()
         .fold(Pair(0, WidthInfo.DEFAULT), { (sum, nextInfo), c ->
             val (add, info) = widthInStrCjk(c, nextInfo)
             Pair((sum + (add.toInt())), info)
