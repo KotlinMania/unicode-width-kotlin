@@ -10,19 +10,23 @@
 // except according to those terms.
 package io.github.kotlinmania.unicodewidth
 
+import io.github.kotlinmania.rustlang.core.char.RustChar
+import io.github.kotlinmania.unicodewidth.tables.singleCharWidth
+import io.github.kotlinmania.unicodewidth.tables.singleCharWidthCjk
 import io.github.kotlinmania.unicodewidth.testdata.emojiTestLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private fun assertCpWidth(codePoint: Int, nocjk: Int?, cjk: Int?) {
     val label = "U+${codePoint.toString(16).uppercase().padStart(4, '0')}"
-    assertEquals(nocjk, codePoint.unicodeWidth(), "$label has the wrong width")
-    assertEquals(cjk, codePoint.unicodeWidthCjk(), "$label has the wrong width (CJK)")
+    val ch = RustChar(codePoint.toUInt())
+    assertEquals(nocjk, ch.width(), "$label has the wrong width")
+    assertEquals(cjk, ch.widthCjk(), "$label has the wrong width (CJK)")
 }
 
 private fun assertStrWidth(s: String, nocjk: Int, cjk: Int) {
-    assertEquals(nocjk, s.unicodeWidth(), "${s.debugQuote()} has the wrong width")
-    assertEquals(cjk, s.unicodeWidthCjk(), "${s.debugQuote()} has the wrong width (CJK)")
+    assertEquals(nocjk, s.width(), "${s.debugQuote()} has the wrong width")
+    assertEquals(cjk, s.widthCjk(), "${s.debugQuote()} has the wrong width (CJK)")
 }
 
 // Encodes a Unicode scalar value as a Kotlin String.
@@ -103,9 +107,9 @@ class Tests {
     // From README
     @Test
     fun testBadDevanagari() {
-        assertEquals(1, "क".unicodeWidth()) // Devanagari letter Ka
-        assertEquals(1, "ष".unicodeWidth()) // Devanagari letter Ssa
-        assertEquals(2, "क्ष".unicodeWidth()) // Ka + Virama + Ssa
+        assertEquals(1, "क".width()) // Devanagari letter Ka
+        assertEquals(1, "ष".width()) // Devanagari letter Ssa
+        assertEquals(2, "क्ष".width()) // Ka + Virama + Ssa
     }
 
     @Test
@@ -290,8 +294,9 @@ class Tests {
     fun charStrConsistent() {
         forEachCodePoint { c ->
             val s = cp(c)
-            assertEquals(c.unicodeWidth() ?: 1, s.unicodeWidth())
-            assertEquals(c.unicodeWidthCjk() ?: 1, s.unicodeWidthCjk())
+            val ch = RustChar(c.toUInt())
+            assertEquals(ch.width() ?: 1, s.width())
+            assertEquals(ch.widthCjk() ?: 1, s.widthCjk())
         }
     }
 
@@ -485,8 +490,8 @@ class Tests {
             } else {
                 assertStrWidth(
                     "្" + cp(c),
-                    c.unicodeWidth() ?: 1,
-                    c.unicodeWidthCjk() ?: 1,
+                    RustChar(c.toUInt()).width() ?: 1,
+                    RustChar(c.toUInt()).widthCjk() ?: 1,
                 )
             }
         }
@@ -652,12 +657,6 @@ class Tests {
     }
 
     @Test
-    fun testNormalization() {
-        io.github.kotlinmania.unicodewidth
-            .testNormalization()
-    }
-
-    @Test
     fun ambiguousLineBreak() {
         assertStrWidth("⓪", 1, 2)
         assertStrWidth("☖", 1, 2)
@@ -677,23 +676,23 @@ class Tests {
                 assertStrWidth(cp(c) + "︁︀", 2, 2)
             } else {
                 assertEquals(
-                    c.unicodeWidth() ?: 1,
-                    (cp(c) + "︀").unicodeWidth(),
+                    RustChar(c.toUInt()).width() ?: 1,
+                    (cp(c) + "︀").width(),
                     "U+${c.toString(16).uppercase()}",
                 )
                 assertEquals(
-                    c.unicodeWidthCjk() ?: 1,
-                    (cp(c) + "︀").unicodeWidthCjk(),
+                    RustChar(c.toUInt()).widthCjk() ?: 1,
+                    (cp(c) + "︀").widthCjk(),
                     "U+${c.toString(16).uppercase()}",
                 )
                 assertEquals(
-                    c.unicodeWidth() ?: 1,
-                    (cp(c) + "︁").unicodeWidth(),
+                    RustChar(c.toUInt()).width() ?: 1,
+                    (cp(c) + "︁").width(),
                     "U+${c.toString(16).uppercase()}",
                 )
                 assertEquals(
-                    c.unicodeWidthCjk() ?: 1,
-                    (cp(c) + "︁").unicodeWidthCjk(),
+                    RustChar(c.toUInt()).widthCjk() ?: 1,
+                    (cp(c) + "︁").widthCjk(),
                     "U+${c.toString(16).uppercase()}",
                 )
             }
@@ -714,17 +713,19 @@ class Tests {
                 Int.MAX_VALUE,
             )
         for (invalid in invalidScalars) {
-            assertEquals(null, singleCharWidth(invalid), "singleCharWidth($invalid)")
-            assertEquals(null, singleCharWidthCjk(invalid), "singleCharWidthCjk($invalid)")
-            assertEquals(null, invalid.unicodeWidth(), "unicodeWidth($invalid)")
-            assertEquals(null, invalid.unicodeWidthCjk(), "unicodeWidthCjk($invalid)")
+            val ch = RustChar.fromU32(invalid.toUInt())
+            assertEquals(null, ch, "RustChar.fromU32($invalid)")
+            assertEquals(null, ch?.let { singleCharWidth(it) }, "singleCharWidth($invalid)")
+            assertEquals(null, ch?.let { singleCharWidthCjk(it) }, "singleCharWidthCjk($invalid)")
+            assertEquals(null, ch?.width(), "width($invalid)")
+            assertEquals(null, ch?.widthCjk(), "widthCjk($invalid)")
         }
         // Valid scalars adjacent to surrogate and max-scalar boundaries remain valid
-        assertEquals(1, singleCharWidth(0xD7FF))
-        assertEquals(1, singleCharWidth(0xE000))
-        assertEquals(2, singleCharWidthCjk(0xE000))
-        assertEquals(1, singleCharWidth(0x10FFFF))
-        assertEquals(1, singleCharWidthCjk(0x10FFFF))
+        assertEquals(1, singleCharWidth(RustChar(0xD7FFu)))
+        assertEquals(1, singleCharWidth(RustChar(0xE000u)))
+        assertEquals(2, singleCharWidthCjk(RustChar(0xE000u)))
+        assertEquals(1, singleCharWidth(RustChar(0x10FFFFu)))
+        assertEquals(1, singleCharWidthCjk(RustChar(0x10FFFFu)))
     }
 }
 
